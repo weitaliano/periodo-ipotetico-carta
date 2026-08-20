@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosa succederebbe o cosa sarebbe successo se...? — Carta cliccabile</title>
+<style>
+  :root{
+    --blue:#1565C0;
+    --green:#2E7D32;
+    --orange:#C0621B;
+    --bg:#0f1b2d;
+    --card-bg:#ffffff;
+    --ink:#1c2733;
+    --muted:#6b7684;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:radial-gradient(circle at 20% 15%, #1d3a63 0%, #0f1b2d 55%, #0a1220 100%);
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 16px 60px;
+  }
+  h1{
+    font-size:clamp(20px,3vw,30px);
+    margin:0 0 4px;
+    text-align:center;
+  }
+  .subtitle{
+    color:#b7c6dd;
+    font-size:14px;
+    margin-bottom:26px;
+    text-align:center;
+    max-width:520px;
+  }
+  .legend{
+    display:flex;
+    gap:18px;
+    margin-bottom:26px;
+    font-size:13px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .legend span{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dot.green{background:var(--green);}
+  .dot.orange{background:var(--orange);}
+
+  .stage{
+    perspective:1400px;
+    width:min(420px, 90vw);
+    height:280px;
+    margin-bottom:28px;
+  }
+  .card{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .6s cubic-bezier(.2,.8,.2,1);
+    cursor:pointer;
+  }
+  .card.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute;
+    inset:0;
+    border-radius:20px;
+    backface-visibility:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    box-shadow:0 20px 40px rgba(0,0,0,.35);
+  }
+  .front{
+    background:linear-gradient(135deg,#1565C0,#0d3f80);
+    color:#fff;
+  }
+  .front .mark{
+    font-size:54px;
+    font-weight:800;
+    opacity:.9;
+  }
+  .front .hint{
+    margin-top:14px;
+    font-size:14px;
+    color:#cfe0f7;
+    text-align:center;
+  }
+  .back{
+    background:var(--card-bg);
+    color:var(--ink);
+    transform:rotateY(180deg);
+    text-align:center;
+    gap:10px;
+  }
+  .tag{
+    align-self:center;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.04em;
+    padding:5px 12px;
+    border-radius:999px;
+    color:#fff;
+  }
+  .tag.II{background:var(--green);}
+  .tag.III{background:var(--orange);}
+  .back .text{
+    font-size:clamp(17px,2.4vw,21px);
+    font-weight:600;
+    line-height:1.35;
+  }
+  .back .struct{
+    font-size:13px;
+    color:var(--muted);
+    font-style:italic;
+  }
+
+  .controls{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-bottom:10px;
+  }
+  button{
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    border:none;
+    border-radius:12px;
+    padding:12px 22px;
+    cursor:pointer;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  button:active{transform:scale(.96);}
+  #drawBtn{
+    background:#fff;
+    color:var(--blue);
+  }
+  #drawBtn:hover{filter:brightness(.95);}
+  #modeBtn{
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.35);
+  }
+  #modeBtn:hover{background:rgba(255,255,255,.2);}
+  #resetBtn{
+    background:transparent;
+    color:#b7c6dd;
+    border:1px solid rgba(255,255,255,.25);
+  }
+
+  .status{
+    font-size:13px;
+    color:#b7c6dd;
+    margin-top:6px;
+    text-align:center;
+  }
+  .progressWrap{
+    width:min(420px, 90vw);
+    height:6px;
+    background:rgba(255,255,255,.15);
+    border-radius:6px;
+    overflow:hidden;
+    margin-top:14px;
+  }
+  .progressBar{
+    height:100%;
+    background:linear-gradient(90deg,var(--green),var(--orange));
+    width:0%;
+    transition:width .4s ease;
+  }
+  .done-msg{
+    margin-top:14px;
+    font-size:14px;
+    color:#ffd580;
+    text-align:center;
+    display:none;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Cosa succederebbe o cosa sarebbe successo se...?</h1>
+  <p class="subtitle">Mazzo misto — periodo ipotetico di II e III tipo · livello B2. Clicca la carta o il pulsante per pescarne una nuova.</p>
+
+  <div class="legend">
+    <span><i class="dot green"></i> II tipo (possibilità) — se + congiuntivo imperfetto, condizionale presente</span>
+    <span><i class="dot orange"></i> III tipo (irrealtà passata) — se + congiuntivo trapassato, condizionale passato</span>
+  </div>
+
+  <div class="stage">
+    <div class="card" id="card">
+      <div class="face front">
+        <div class="mark">?</div>
+        <div class="hint">Clicca per pescare<br>una carta</div>
+      </div>
+      <div class="face back">
+        <div class="tag" id="tag">II TIPO</div>
+        <div class="text" id="cardText">—</div>
+        <div class="struct" id="cardStruct">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="drawBtn">🎴 Pesca una carta</button>
+    <button id="resetBtn">↺ Rimescola tutto</button>
+  </div>
+
+  <div class="progressWrap"><div class="progressBar" id="progressBar"></div></div>
+  <div class="status" id="status">Carta 0 di 24 pescate</div>
+  <div class="done-msg" id="doneMsg">Mazzo esaurito! Clicca "Rimescola tutto" per ricominciare.</div>
+
+<script>
+const situationCards = [
+  { t: "Se gli animali potessero parlare la nostra lingua", type: "II" },
+  { t: "Se ieri avessi perso il treno per andare al lavoro", type: "III" },
+  { t: "Se non esistesse più il denaro", type: "II" },
+  { t: "Se l'anno scorso avessi accettato un lavoro all'estero", type: "III" },
+  { t: "Se tu potessi leggere nel pensiero degli altri", type: "II" },
+  { t: "Se non avessi mai conosciuto il tuo migliore amico", type: "III" },
+  { t: "Se potessi vivere in qualsiasi epoca storica", type: "II" },
+  { t: "Se da bambino/a avessi imparato a suonare uno strumento", type: "III" },
+  { t: "Se le automobili potessero volare", type: "II" },
+  { t: "Se il mese scorso avessi vinto un viaggio gratis", type: "III" },
+  { t: "Se tu potessi cambiare una sola legge del tuo Paese", type: "II" },
+  { t: "Se ieri sera non avessi guardato il telefono prima di dormire", type: "III" },
+  { t: "Se il tuo migliore amico diventasse improvvisamente il tuo capo", type: "II" },
+  { t: "Se dieci anni fa avessi risparmiato tutti i tuoi soldi", type: "III" },
+  { t: "Se dovessi vivere un anno intero senza tecnologia", type: "II" },
+  { t: "Se non avessi mai iniziato a studiare l'italiano", type: "III" },
+  { t: "Se potessi parlare correntemente tutte le lingue del mondo", type: "II" },
+  { t: "Se la settimana scorsa avessi detto la verità a un amico", type: "III" },
+  { t: "Se ogni persona fosse obbligata a cambiare lavoro ogni cinque anni", type: "II" },
+  { t: "Se non ti fossi mai trasferito/a in questa città", type: "III" },
+  { t: "Se scoprissi un tesoro nascosto in giardino", type: "II" },
+  { t: "Se ieri avessi ricevuto una chiamata di lavoro importante e non avessi risposto", type: "III" },
+  { t: "Se la scuola diventasse facoltativa a partire dai 14 anni", type: "II" },
+  { t: "Se l'anno scorso ti fossi trasferito/a in un altro Paese", type: "III" },
+];
+
+const structHints = {
+  II: "congiuntivo imperfetto + condizionale presente",
+  III: "congiuntivo trapassato + condizionale passato",
+};
+
+let deck = [];
+let drawnCount = 0;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function resetDeck() {
+  deck = shuffle(situationCards);
+  drawnCount = 0;
+  updateStatus();
+  document.getElementById("doneMsg").style.display = "none";
+  const card = document.getElementById("card");
+  card.classList.remove("flipped");
+}
+
+function updateStatus() {
+  const total = situationCards.length;
+  document.getElementById("status").textContent = `Carta ${drawnCount} di ${total} pescate`;
+  document.getElementById("progressBar").style.width = (drawnCount / total * 100) + "%";
+}
+
+function drawCard() {
+  const card = document.getElementById("card");
+  if (deck.length === 0) {
+    document.getElementById("doneMsg").style.display = "block";
+    return;
+  }
+  const item = deck.pop();
+  drawnCount++;
+  updateStatus();
+
+  const tagEl = document.getElementById("tag");
+  const textEl = document.getElementById("cardText");
+  const structEl = document.getElementById("cardStruct");
+
+  tagEl.style.display = "inline-block";
+  tagEl.textContent = item.type + " TIPO";
+  tagEl.className = "tag " + item.type;
+  structEl.textContent = structHints[item.type];
+  textEl.textContent = item.t;
+
+  card.classList.remove("flipped");
+  // force reflow so the flip re-triggers even if already flipped
+  void card.offsetWidth;
+  card.classList.add("flipped");
+
+  if (deck.length === 0) {
+    setTimeout(() => { document.getElementById("doneMsg").style.display = "block"; }, 500);
+  }
+}
+
+document.getElementById("card").addEventListener("click", drawCard);
+document.getElementById("drawBtn").addEventListener("click", drawCard);
+document.getElementById("resetBtn").addEventListener("click", resetDeck);
+
+resetDeck();
+</script>
+</body>
+</html>
